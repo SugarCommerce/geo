@@ -266,6 +266,23 @@ class Countries {
 	}
 
 	/**
+	 * Anything, as a code to store: the code when it names a country, and
+	 * '' for everything else.
+	 *
+	 * For a column's or a field's sanitizer, which is handed whatever was
+	 * submitted and has to hand back a string: sanitize() takes a string and
+	 * answers null for "not a country", which a caller has to check.
+	 *
+	 * @param mixed $value What was given: anything.
+	 *
+	 * @return string The code, such as 'GB'; '' when it is not one.
+	 * @since 1.0.0
+	 */
+	public static function clean( mixed $value ): string {
+		return is_string( $value ) ? (string) self::sanitize( $value ) : '';
+	}
+
+	/**
 	 * A list of codes checked and tidied.
 	 *
 	 * For a stored or submitted set -- countries a seller excludes, ships

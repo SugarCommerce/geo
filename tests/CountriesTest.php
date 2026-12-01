@@ -60,6 +60,11 @@ final class CountriesTest extends TestCase {
 	 */
 	public function test_sanitising_accepts_only_a_real_code(): void {
 		$this->assertSame( 'GB', Countries::sanitize( '  gb ' ) );
+		$this->assertSame( 'GB', Countries::clean( '  gb ' ), 'clean() as sanitize(), for a string that names one.' );
+
+		foreach ( [ 'ZZ', '', null, 44, [ 'GB' ], false ] as $other ) {
+			$this->assertSame( '', Countries::clean( $other ), 'Anything else is nothing, as a string.' );
+		}
 
 		foreach ( [ '', 'ZZ', 'GBR', 'G', '12', '<b>', 'gb gb' ] as $bad ) {
 			$this->assertNull( Countries::sanitize( $bad ), sprintf( '"%s" was accepted.', $bad ) );

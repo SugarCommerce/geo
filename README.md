@@ -47,6 +47,7 @@ use SugarCommerce\Geo\Regions;
 
 // Never trust a posted code.
 $country = Countries::sanitize( $_POST['country'] ?? '' );  // 'US', or null
+$stored  = Countries::clean( $anything );                  // 'US', or '' -- a column's sanitizer
 $state   = Regions::sanitize( (string) $country, $_POST['state'] ?? '' );
 
 // The provinces for a dependent dropdown, and what to call the boxes.
