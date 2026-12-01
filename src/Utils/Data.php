@@ -64,7 +64,7 @@ final class Data {
 		$file = dirname( __DIR__, 2 ) . '/data/' . $name . '.php';
 
 		if ( 1 !== preg_match( '/^[a-z]+(?:-[a-z]+)*\z/', $name ) || ! is_file( $file ) ) {
-			throw new InvalidArgumentException( 'No such table: ' . $name );
+			throw new InvalidArgumentException( esc_html( 'No such table: ' . $name ) );
 		}
 
 		$table = require $file;
