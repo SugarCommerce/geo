@@ -227,6 +227,7 @@ class Flags {
 	 * @param string $code Two lower-case letters.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function has( string $code ): bool {
 		return self::$found[ $code ] ??= is_file( self::dir() . $code . '.svg' );

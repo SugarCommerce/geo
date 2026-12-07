@@ -434,6 +434,7 @@ class Countries {
 	 * @param array<int, string> $codes Country codes.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function pick( array $codes ): array {
 		return array_intersect_key( self::countries(), array_flip( $codes ) );
@@ -443,6 +444,7 @@ class Countries {
 	 * ISO 3166-1 alpha-2 codes and names, in order of name.
 	 *
 	 * @return array<string, string> From data/countries.php.
+	 * @since 1.0.0
 	 */
 	private static function countries(): array {
 		return Data::get( 'countries' );
@@ -454,6 +456,7 @@ class Countries {
 	 * @param string $code Raw code.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function normalize( string $code ): string {
 		return strtoupper( trim( $code ) );

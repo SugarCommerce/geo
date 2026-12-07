@@ -59,6 +59,8 @@ final class Data {
 	 *
 	 * @return array<array-key, mixed>
 	 * @throws InvalidArgumentException For a name that is not a table's.
+	 *
+	 * @since 1.0.0
 	 */
 	private static function read( string $name ): array {
 		$file = dirname( __DIR__, 2 ) . '/data/' . $name . '.php';

@@ -138,6 +138,7 @@ trait Continents {
 	 * The continent each country is in.
 	 *
 	 * @return array<string, string> Code => continent name, from data/continents.php.
+	 * @since 1.0.0
 	 */
 	private static function continents(): array {
 		return Data::get( 'continents' );

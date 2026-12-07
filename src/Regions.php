@@ -35,6 +35,7 @@ class Regions {
 	 * Get every country's regions.
 	 *
 	 * @return array Array of country code => array of region code => region name pairs.
+	 * @since 1.0.0
 	 */
 	public static function all(): array {
 		return self::regions();
@@ -44,6 +45,7 @@ class Regions {
 	 * Get the country codes that have regions.
 	 *
 	 * @return array Array of country codes.
+	 * @since 1.0.0
 	 */
 	public static function countries(): array {
 		return array_keys( self::regions() );
@@ -55,6 +57,7 @@ class Regions {
 	 * @param string $country Country code (case-insensitive).
 	 *
 	 * @return array Array of region code => region name pairs, empty if the country has none.
+	 * @since 1.0.0
 	 */
 	public static function for( string $country ): array {
 		$country = Countries::sanitize( $country );
@@ -72,6 +75,7 @@ class Regions {
 	 * @param string $country Country code (case-insensitive).
 	 *
 	 * @return bool True if the country has at least one region.
+	 * @since 1.0.0
 	 */
 	public static function has( string $country ): bool {
 		return [] !== self::for( $country );
@@ -84,6 +88,7 @@ class Regions {
 	 * @param string $region  Region code (case-insensitive).
 	 *
 	 * @return string Region name or empty string if not found.
+	 * @since 1.0.0
 	 */
 	public static function get_name( string $country, string $region ): string {
 		$code = self::sanitize( $country, $region );
@@ -102,6 +107,7 @@ class Regions {
 	 * @param string $region  Region code (case-insensitive).
 	 *
 	 * @return bool True if the country has that region.
+	 * @since 1.0.0
 	 */
 	public static function exists( string $country, string $region ): bool {
 		return null !== self::sanitize( $country, $region );
@@ -118,6 +124,7 @@ class Regions {
 	 * @param string $region  Region code to validate.
 	 *
 	 * @return string|null Sanitized region code or null if invalid.
+	 * @since 1.0.0
 	 */
 	public static function sanitize( string $country, string $region ): ?string {
 		$regions = self::for( $country );
@@ -150,6 +157,7 @@ class Regions {
 	 * Subdivision codes and names, by country.
 	 *
 	 * @return array<string, array<array-key, string>> From data/regions.php.
+	 * @since 1.0.0
 	 */
 	private static function regions(): array {
 		return Data::get( 'regions' );

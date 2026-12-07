@@ -20,6 +20,18 @@
  *     curl -sSL https://chromium-i18n.appspot.com/ssl-address/data/US -o US.json
  *     php bin/generate-address-formats.php /tmp/address-data
  *
+ * Arguments:
+ *
+ *     <folder>  the downloaded {CC}.json files, ZZ.json (the defaults) among
+ *               them
+ *
+ * It writes data/address-formats.php from bin/address-formats.tpl, and
+ * prints how many countries it wrote.
+ *
+ * Exit status: 0 when the file is written; 1 when the folder is missing,
+ * or when the data's own defaults no longer match AddressFormats' REQUIRE
+ * and UPPER constants (it says which to change).
+ *
  * What is changed on the way through, and why:
  *
  * - Only the parts this library formats are kept: %N name, %O organisation,
@@ -53,6 +65,10 @@ if ( 'cli' !== PHP_SAPI || empty( $argv[1] ) || ! is_dir( $argv[1] ) ) {
 	exit( 1 );
 }
 
+/**
+ * The format parts this library holds: name, organisation, street, town,
+ * region and postcode.
+ */
 const KEPT = [ 'N', 'O', 'A', 'C', 'S', 'Z' ];
 
 /**
@@ -80,7 +96,8 @@ const OVERRIDES = [
  * @param string $format Google's format string.
  * @param string $prefix A postcode prefix to drop.
  *
- * @return string
+ * @return string The format, lines joined with `%n`.
+ * @since 1.0.0
  */
 function tidy( string $format, string $prefix ): string {
 	if ( '' !== $prefix ) {

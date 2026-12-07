@@ -82,6 +82,7 @@ class Addresses {
 	 *
 	 * @return string The format: %N %O %A %C %S %Z for the parts, %n for a
 	 *                new line.
+	 * @since 1.0.0
 	 */
 	public static function get_format( string $country, bool $latin = false ): string {
 		$row = AddressFormats::get( $country );
@@ -102,6 +103,7 @@ class Addresses {
 	 * @param string $country Country code (case-insensitive).
 	 *
 	 * @return array{city: bool, state: bool, postcode: bool}
+	 * @since 1.0.0
 	 */
 	public static function get_parts( string $country ): array {
 		$format = self::get_format( $country ) . self::get_format( $country, true );
@@ -124,6 +126,7 @@ class Addresses {
 	 * @param string $country Country code (case-insensitive).
 	 *
 	 * @return array{city: string, state: string, postcode: string}
+	 * @since 1.0.0
 	 */
 	public static function get_types( string $country ): array {
 		$country  = strtoupper( trim( $country ) );
@@ -158,6 +161,7 @@ class Addresses {
 	 * @param string $country Country code (case-insensitive), or empty.
 	 *
 	 * @return array{city: string, state: string, postcode: string}
+	 * @since 1.0.0
 	 */
 	public static function get_labels( string $country ): array {
 		$words   = self::words();
@@ -200,6 +204,7 @@ class Addresses {
 	 * @param string $country Country code (case-insensitive), or empty.
 	 *
 	 * @return array{city: string, state: string, postcode: string, has_city: bool, has_state: bool, has_postcode: bool, has_states: bool, required: array{street: bool, city: bool, state: bool, postcode: bool}, postcode_pattern: string, postcode_example: string}
+	 * @since 1.0.0
 	 */
 	public static function get_fields( string $country ): array {
 		$country = strtoupper( trim( $country ) );
@@ -229,6 +234,7 @@ class Addresses {
 	 * @param string $country Country code (case-insensitive), or empty.
 	 *
 	 * @return array{street: bool, city: bool, state: bool, postcode: bool}
+	 * @since 1.0.0
 	 */
 	public static function get_required( string $country ): array {
 		$row     = AddressFormats::get( $country ) ?? [];
@@ -256,6 +262,7 @@ class Addresses {
 	 * @param string $country Country code (case-insensitive), or empty.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function postcode_pattern( string $country ): string {
 		return AddressFormats::get( $country )['zip'] ?? '';
@@ -269,6 +276,7 @@ class Addresses {
 	 * @param string $country Country code (case-insensitive), or empty.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function postcode_example( string $country ): string {
 		return AddressFormats::get( $country )['zip_example'] ?? '';
@@ -291,6 +299,7 @@ class Addresses {
 	 * @param string $postcode The postcode as typed.
 	 *
 	 * @return bool|null
+	 * @since 1.0.0
 	 */
 	public static function is_valid_postcode( string $country, string $postcode ): ?bool {
 		$pattern = self::postcode_pattern( $country );
@@ -314,6 +323,7 @@ class Addresses {
 	 * @param string $postcode The postcode as typed.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function normalize_postcode( string $country, string $postcode ): string {
 		$postcode = trim( preg_replace( '/\s+/u', ' ', $postcode ) ?? $postcode );
@@ -330,6 +340,7 @@ class Addresses {
 	 * is what a form says before it knows the country.
 	 *
 	 * @return array<string, array<string, string>>
+	 * @since 1.0.0
 	 */
 	private static function words(): array {
 		return [
@@ -375,6 +386,7 @@ class Addresses {
 	 * @param string $country Country code (case-insensitive).
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function prints_region_code( string $country ): bool {
 		return in_array( strtoupper( trim( $country ) ), self::REGION_AS_CODE, true );
@@ -391,6 +403,7 @@ class Addresses {
 	 * @param string $region  Region code, or free text.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function region_text( string $country, string $region ): string {
 		$region = trim( $region );
@@ -424,6 +437,7 @@ class Addresses {
 	 * @param bool                 $with_country Whether the country's name is the last line.
 	 *
 	 * @return array<int, string> The lines that have something on them.
+	 * @since 1.0.0
 	 */
 	public static function format( array $address, bool $with_country = false ): array {
 		$part    = static fn( string $key ): string => trim( is_scalar( $address[ $key ] ?? '' ) ? (string) ( $address[ $key ] ?? '' ) : '' );
@@ -473,6 +487,7 @@ class Addresses {
 	 * @param array<string, string> $values The parts.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function fill( string $line, array $values ): string {
 		$pieces  = preg_split( '/%([A-Z])/', $line, -1, PREG_SPLIT_DELIM_CAPTURE );

@@ -98,6 +98,7 @@ final class Runtime {
 	 * @param string $under The namespace this class is compiled under, prefixed or not.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function build_for( string $under ): string {
 		return Build::name( $under, self::OWN_SEGMENTS );
