@@ -174,7 +174,7 @@ too, so one payload per country is all a script needs.
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later
+* WordPress 7.2 or later
 
 ## License
 
