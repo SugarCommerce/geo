@@ -182,7 +182,7 @@ GPL-3.0-or-later, not the usual GPL-2.0-or-later, because of the first of
 three things in it that are somebody else's, each under its own licence:
 
 - **`data/regions.php`** -- the subdivision table follows WooCommerce's
-  `i18n/states.php`, and WooCommerce is **GPL-3.0-or-later**.
+  i18n/states.php, and WooCommerce is **GPL-3.0-or-later**.
 - **`data/address-formats.php`** -- generated from the metadata behind Google's
   [libaddressinput](https://github.com/google/libaddressinput), **CC-BY 4.0**;
   the file's header is the attribution, and `bin/generate-address-formats.php`
