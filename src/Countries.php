@@ -16,6 +16,7 @@ namespace SugarCommerce\Geo;
 
 use SugarCommerce\Geo\Traits\Countries\Continents;
 use SugarCommerce\Geo\Traits\Countries\Lists;
+use SugarCommerce\Geo\Traits\Countries\Sentences;
 use SugarCommerce\Geo\Utils\Data;
 
 /**
@@ -32,7 +33,8 @@ use SugarCommerce\Geo\Utils\Data;
  * corrupts it for the other three.
  *
  * The names are data/countries.php. The continents are answered in
- * Traits\Countries\Continents, and the EU in Traits\Countries\Lists.
+ * Traits\Countries\Continents, the EU in Traits\Countries\Lists, and
+ * "the United Kingdom" in Traits\Countries\Sentences.
  *
  * @since 1.0.0
  */
@@ -40,6 +42,7 @@ class Countries {
 
 	use Continents;
 	use Lists;
+	use Sentences;
 
 	/**
 	 * What people actually type, against the code it means.

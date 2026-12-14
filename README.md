@@ -29,6 +29,7 @@ It does not work out which country a visitor is in (that is
   against the country's own pattern
 - Decide VAT with EU membership; group by continent (which countries a fraud
   rule weighs is `sugarcommerce/security`'s `CountryRisk`)
+- Say a country in an English sentence -- "in the United Kingdom", "in France" -- or ask whether it takes "the"
 - Show a flag that looks the same on every machine (a bundled SVG), or the emoji
 
 ## Installation
@@ -72,6 +73,10 @@ if ( Countries::is_eu( $order_country ) ) {
     // VAT rules apply.
 }
 
+// "Sold in the United Kingdom", "Sold in France" -- English only.
+Countries::name_in_sentence( 'GB' );    // 'the United Kingdom'
+Countries::takes_the( 'NL' );           // true: pick between two translated strings with it
+
 // A list's search box: the start of a name, a whole word of it, or the code.
 Countries::search_codes( 'kingdom' );   // [ 'GB' ]; 'land' names nothing
 Countries::search( 'land' );            // a picker's: anywhere in the name
@@ -103,6 +108,10 @@ itself starts `SugarCommerce\` keeps all its segments --
 `SugarCommerce\Playground\Vendor\` gives
 `sugarcommerce_playground_vendor_sugarcommerce_geo_flags_url` -- so a plugin
 of the family is never taken for an unprefixed copy.
+
+`name_in_sentence()` is for English text: other languages put their articles elsewhere ("in der Schweiz", "au
+Royaume-Uni"). A translated sentence chooses between two strings with `takes_the()` -- `_x( 'in the %s', … )` and
+`_x( 'in %s', … )` -- so each language can word both as it needs.
 
 The high-risk and sanctioned lists are fraud policy rather than geography,
 and live in `sugarcommerce/security` as `CountryRisk::is_high_risk()` and
