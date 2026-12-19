@@ -1,4 +1,4 @@
-# SugarCommerce Geo
+# Geo
 
 Countries for a WordPress shop: names and codes, states and provinces, EU
 membership, continents, flags, and addresses written the way each country

@@ -3,7 +3,7 @@
     "description": "Countries, states, flags and address formats for WordPress shops.",
     "type": "library",
     "license": "GPL-3.0-or-later",
-    "homepage": "https://github.com/sugarcommerce/geo",
+    "homepage": "https://github.com/SugarCommerce/geo",
     "authors": [
         {
             "name": "David Sherlock",
@@ -40,8 +40,8 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "support": {
-        "issues": "https://github.com/sugarcommerce/geo/issues",
-        "source": "https://github.com/sugarcommerce/geo"
+        "issues": "https://github.com/SugarCommerce/geo/issues",
+        "source": "https://github.com/SugarCommerce/geo"
     },
     "keywords": [
         "wordpress",
