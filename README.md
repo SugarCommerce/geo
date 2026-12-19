@@ -19,7 +19,9 @@ It does not work out which country a visitor is in (that is
 
 - Fill a country dropdown, in order of name, and turn a stored code back into
   the name
-- Read "UK", "USA", "Holland" or a code out of a CSV column as the country it means
+- Read "UK", "USA", "Holland", "Viet Nam", "Deutschland", "Phillipines" or a code
+  out of a CSV column as the country it means, with or without accents, stops
+  or "the" (the list is `data/country-aliases.php`)
 - Turn what somebody typed into a list's search box -- "germany", "Germ", "de" -- into the codes its rows hold
 - Clean a posted code, or a stored list of them, down to real countries
 - Offer the states or provinces of the country picked, for a dependent dropdown
@@ -77,8 +79,15 @@ if ( Countries::is_eu( $order_country ) ) {
 Countries::name_in_sentence( 'GB' );    // 'the United Kingdom'
 Countries::takes_the( 'NL' );           // true: pick between two translated strings with it
 
-// A list's search box: the start of a name, a whole word of it, or the code.
+// What was typed, as a code: the name, a code, or what people write instead.
+Countries::get_code( 'U.S.A.' );        // 'US'
+Countries::get_code( 'Côte d’Ivoire' ); // 'CI'
+Countries::get_code( 'Korea' );         // null: two countries, so neither is guessed
+
+// A list's search box: the start of a name, a whole word of it, the code,
+// or an alias.
 Countries::search_codes( 'kingdom' );   // [ 'GB' ]; 'land' names nothing
+Countries::search_codes( 'uk' );        // [ 'GB' ]
 Countries::search( 'land' );            // a picker's: anywhere in the name
 ```
 

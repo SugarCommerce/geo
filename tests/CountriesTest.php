@@ -119,7 +119,76 @@ final class CountriesTest extends TestCase {
 
 			// The official name still works.
 			'the official name'  => [ 'United Kingdom', 'GB' ],
+
+			// Written another way: stops, "the", accents, "&", "St".
+			'all the stops'      => [ 'U.S.A.', 'US' ],
+			'stops on a code'    => [ 'U.S.', 'US' ],
+			'a leading the'      => [ 'The Netherlands', 'NL' ],
+			'the, on a name'     => [ 'the Bahamas', 'BS' ],
+			'no accents'         => [ 'Curacao', 'CW' ],
+			'a curly apostrophe' => [ 'Côte d’Ivoire', 'CI' ],
+			'an ampersand'       => [ 'Trinidad & Tobago', 'TT' ],
+			'St for Saint'       => [ 'St. Kitts & Nevis', 'KN' ],
+			'a hyphen'           => [ 'Timor Leste', 'TL' ],
+			'WooCommerce style'  => [ 'United Kingdom (UK)', 'GB' ],
+
+			// ISO 3166's official names, as other systems export them.
+			'ISO, Korea'         => [ 'Korea, Republic of', 'KR' ],
+			'ISO, Russia'        => [ 'Russian Federation', 'RU' ],
+			'ISO, Vietnam'       => [ 'Viet Nam', 'VN' ],
+			'ISO, Iran'          => [ 'Iran, Islamic Republic of', 'IR' ],
+			'ISO, the DRC'       => [ 'Congo, The Democratic Republic of the', 'CD' ],
+
+			// A country's own name for itself.
+			'Deutschland'        => [ 'Deutschland', 'DE' ],
+			'España'             => [ 'España', 'ES' ],
+			'Österreich'         => [ 'Österreich', 'AT' ],
+			'Türkiye'            => [ 'Türkiye', 'TR' ],
+			'Brasil'             => [ 'Brasil', 'BR' ],
+
+			// Misspelt, as address forms get them.
+			'Phillipines'        => [ 'Phillipines', 'PH' ],
+			'Columbia'           => [ 'Columbia', 'CO' ],
+			'Great Britian'      => [ 'Great Britian', 'GB' ],
+			'Luxemburg'          => [ 'Luxemburg', 'LU' ],
 		];
+	}
+
+	/**
+	 * A name that points at two countries is not guessed.
+	 */
+	public function test_a_name_of_two_countries_is_not_guessed(): void {
+		$this->assertNull( Countries::get_code( 'Korea' ) );
+		$this->assertNull( Countries::get_code( 'Congo' ) );
+		$this->assertNull( Countries::get_code( 'Virgin Islands' ) );
+	}
+
+	/**
+	 * The alias table: every alias names a real country, is written as
+	 * names are compared (or it could never match), and is not a name the
+	 * list already has (it would be idle, or worse, another country's).
+	 */
+	public function test_every_alias_is_a_real_countrys_and_nobody_elses(): void {
+		$fold   = new \ReflectionMethod( Countries::class, 'fold' );
+		$names  = [];
+		$seen   = [];
+
+		foreach ( Countries::all() as $code => $name ) {
+			$names[ $fold->invoke( null, $name ) ] = $code;
+		}
+
+		foreach ( require dirname( __DIR__ ) . '/data/country-aliases.php' as $code => $aliases ) {
+			$this->assertTrue( Countries::exists( $code ), sprintf( '%s is not a country.', $code ) );
+
+			foreach ( $aliases as $alias ) {
+				$this->assertSame( $alias, $fold->invoke( null, $alias ), sprintf( '"%s" is not written as names are compared.', $alias ) );
+				$this->assertArrayNotHasKey( $alias, $names, sprintf( '"%s" is already the name of %s.', $alias, $names[ $alias ] ?? '' ) );
+				$this->assertArrayNotHasKey( $alias, $seen, sprintf( '"%s" is listed twice.', $alias ) );
+				$this->assertFalse( Countries::exists( strtoupper( $alias ) ), sprintf( '"%s" is a code.', $alias ) );
+
+				$seen[ $alias ] = $code;
+			}
+		}
 	}
 
 	/**
@@ -159,6 +228,22 @@ final class CountriesTest extends TestCase {
 
 		// And by code, which is what an admin typing "GB" expects.
 		$this->assertArrayHasKey( 'GB', Countries::search( 'gb' ) );
+	}
+
+	/**
+	 * What people write instead of a name finds its country, first, in a
+	 * picker's search and in a list's.
+	 */
+	public function test_an_alias_finds_its_country(): void {
+		$this->assertSame( 'GB', array_key_first( Countries::search( 'UK' ) ) );
+		$this->assertSame( [ 'NL' => 'Netherlands' ], Countries::search( 'holland', 1 ) );
+
+		$this->assertSame( [ 'GB' ], Countries::search_codes( 'uk' ) );
+		$this->assertSame( [ 'GB' ], Countries::search_codes( 'England' ) );
+
+		// Against the site's own names, an alias of a country it does not
+		// list finds nothing.
+		$this->assertSame( [], Countries::search_codes( 'uk', [ 'FR' => 'France' ] ) );
 	}
 
 	/**

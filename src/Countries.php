@@ -32,7 +32,8 @@ use SugarCommerce\Geo\Utils\Data;
  * JSON, CSV and PDF, and a library that pre-escapes for one of those
  * corrupts it for the other three.
  *
- * The names are data/countries.php. The continents are answered in
+ * The names are data/countries.php, and what people write instead
+ * ("UK", "Holland", "Viet Nam") data/country-aliases.php. The continents are answered in
  * Traits\Countries\Continents, the EU in Traits\Countries\Lists, and
  * "the United Kingdom" in Traits\Countries\Sentences.
  *
@@ -43,52 +44,6 @@ class Countries {
 	use Continents;
 	use Lists;
 	use Sentences;
-
-	/**
-	 * What people actually type, against the code it means.
-	 *
-	 * The table holds one official name per country, and almost nobody uses
-	 * it. An address form gets "UK", a CSV import gets "USA", and a support
-	 * ticket says "Holland" -- none of which match "United Kingdom", "United
-	 * States" or "Netherlands", so a strict lookup returns nothing and the
-	 * order lands with no country at all.
-	 *
-	 * The four British nations are here on purpose. They are not countries in
-	 * ISO 3166-1 and people write them constantly. Keyed in lower case; the
-	 * lookup lowers the needle rather than the table.
-	 *
-	 * @var array<string, string>
-	 */
-	private const array ALIASES = [
-		'usa'                      => 'US',
-		'u.s.a.'                   => 'US',
-		'u.s.'                     => 'US',
-		'us'                       => 'US',
-		'america'                  => 'US',
-		'united states of america' => 'US',
-		'uk'                       => 'GB',
-		'u.k.'                     => 'GB',
-		'great britain'            => 'GB',
-		'britain'                  => 'GB',
-		'england'                  => 'GB',
-		'scotland'                 => 'GB',
-		'wales'                    => 'GB',
-		'northern ireland'         => 'GB',
-		'holland'                  => 'NL',
-		'the netherlands'          => 'NL',
-		'south korea'              => 'KR',
-		'north korea'              => 'KP',
-		'russia'                   => 'RU',
-		'uae'                      => 'AE',
-		'ivory coast'              => 'CI',
-		'burma'                    => 'MM',
-		'czechia'                  => 'CZ',
-		'swaziland'                => 'SZ',
-		'macedonia'                => 'MK',
-		'turkey'                   => 'TR',
-		'vatican'                  => 'VA',
-		'palestine'                => 'PS',
-	];
 
 	/* ========================================================================
 	 * COUNTRY DATA
@@ -143,9 +98,11 @@ class Countries {
 	/**
 	 * The code for a country's name.
 	 *
-	 * In any case, accented capitals included ("ÅLAND ISLANDS"), and the
-	 * names people actually write -- "USA", "UK", "Holland" -- as well as
-	 * the official one.
+	 * The name in the list, or what people write instead (data/country-
+	 * aliases.php): "UK", "USA", "Holland", "Viet Nam", "Deutschland",
+	 * "Phillipines". In any case, with or without accents, full stops or a
+	 * leading "the": "Côte d’Ivoire" and "cote d'ivoire", "U.S.A." and
+	 * "usa", "St Lucia" and "Saint Lucia" are each one country.
 	 *
 	 * @param string $name A country's name, or its code.
 	 *
@@ -153,25 +110,32 @@ class Countries {
 	 * @since 1.0.0
 	 */
 	public static function get_code( string $name ): ?string {
-		$name = mb_strtolower( trim( $name ), 'UTF-8' );
+		$code = self::normalize( $name );
 
-		if ( '' === $name ) {
+		if ( '' === $code ) {
 			return null;
 		}
 
 		// A code, given where a name was expected. Worth accepting: this is
 		// the method a CSV import reaches for, and a column headed "country"
 		// carries both.
+		if ( isset( self::countries()[ $code ] ) ) {
+			return $code;
+		}
+
+		$name = self::fold( $name );
+
+		// "U.S." folds to a code.
 		if ( isset( self::countries()[ strtoupper( $name ) ] ) ) {
 			return strtoupper( $name );
 		}
 
-		if ( isset( self::ALIASES[ $name ] ) ) {
-			return self::ALIASES[ $name ];
+		if ( isset( self::aliases()[ $name ] ) ) {
+			return self::aliases()[ $name ];
 		}
 
 		foreach ( self::countries() as $code => $country_name ) {
-			if ( mb_strtolower( $country_name, 'UTF-8' ) === $name ) {
+			if ( self::fold( $country_name ) === $name ) {
 				return $code;
 			}
 		}
@@ -183,6 +147,8 @@ class Countries {
 	 * Countries whose name or code contains some text, for an autocomplete.
 	 *
 	 * In any case, accented letters included: "åland" finds "Åland Islands".
+	 * What people write instead of a name finds its country, first: "uk",
+	 * "holland".
 	 *
 	 * @param string $search What was typed.
 	 * @param int    $limit  The most to return. 0 for all of them.
@@ -191,16 +157,23 @@ class Countries {
 	 * @since 1.0.0
 	 */
 	public static function search( string $search, int $limit = 0 ): array {
+		$alias  = self::aliases()[ self::fold( $search ) ] ?? '';
 		$search = mb_strtolower( trim( $search ), 'UTF-8' );
 
 		if ( '' === $search ) {
 			return [];
 		}
 
-		$matches = [];
+		// What people write instead of the name: "uk" finds the United
+		// Kingdom, first, though neither its name nor its code holds it.
+		$matches = '' !== $alias ? [ $alias => self::countries()[ $alias ] ] : [];
+
+		if ( $limit > 0 && count( $matches ) >= $limit ) {
+			return $matches;
+		}
 
 		foreach ( self::countries() as $code => $name ) {
-			if ( str_contains( mb_strtolower( $name, 'UTF-8' ), $search ) || str_contains( strtolower( $code ), $search ) ) {
+			if ( ! isset( $matches[ $code ] ) && ( str_contains( mb_strtolower( $name, 'UTF-8' ), $search ) || str_contains( strtolower( $code ), $search ) ) ) {
 				$matches[ $code ] = $name;
 
 				if ( $limit > 0 && count( $matches ) >= $limit ) {
@@ -218,7 +191,8 @@ class Countries {
 	 *
 	 * "germany", "Germ" and "de" are all `DE`. A term names a country when
 	 * it is the start of the country's name, one whole word of it
-	 * ("kingdom", "korea"), or the code itself -- not when it is merely
+	 * ("kingdom", "korea"), the code itself, or what people write instead
+	 * of the name ("uk", "holland") -- not when it is merely
 	 * somewhere inside the name: "land" is not a search for Finland, Poland
 	 * and thirty others. Fewer than three letters is a code or nothing.
 	 * Stricter than search(), which matches anywhere, as a picker should.
@@ -240,7 +214,20 @@ class Countries {
 			return [];
 		}
 
-		foreach ( $names ?? self::countries() as $code => $name ) {
+		$names ??= self::countries();
+		$alias   = self::aliases()[ self::fold( $term ) ] ?? '';
+
+		// What people write instead of the name: "uk" is a search for the
+		// United Kingdom, though neither its name nor its code holds it.
+		if ( '' !== $alias && isset( $names[ $alias ] ) ) {
+			$codes[] = $alias;
+		}
+
+		foreach ( $names as $code => $name ) {
+			if ( $code === $alias ) {
+				continue;
+			}
+
 			$name = mb_strtolower( (string) $name, 'UTF-8' );
 
 			$matches = mb_strtolower( (string) $code, 'UTF-8' ) === $term
@@ -451,6 +438,60 @@ class Countries {
 	 */
 	private static function countries(): array {
 		return Data::get( 'countries' );
+	}
+
+	/**
+	 * What people write instead of a name, against the code it means: the
+	 * table in data/country-aliases.php turned round.
+	 *
+	 * @return array<string, string> Alias => code.
+	 * @since 1.1.0
+	 */
+	private static function aliases(): array {
+		static $aliases = null;
+
+		if ( null === $aliases ) {
+			$aliases = [];
+
+			foreach ( Data::get( 'country-aliases' ) as $code => $names ) {
+				foreach ( (array) $names as $alias ) {
+					$aliases[ (string) $alias ] = (string) $code;
+				}
+			}
+		}
+
+		return $aliases;
+	}
+
+	/**
+	 * A country's name as names are compared: lower case, without accents
+	 * or full stops, hyphens as spaces, "and" for "&", "saint" for "St",
+	 * and no leading "the". So "Côte d’Ivoire" and "cote d'ivoire", "The
+	 * Bahamas" and "Bahamas", "St. Lucia" and "Saint Lucia", "Trinidad &
+	 * Tobago" and "Trinidad and Tobago" are each one name.
+	 *
+	 * @param string $name A name as written.
+	 *
+	 * @return string
+	 * @since 1.1.0
+	 */
+	private static function fold( string $name ): string {
+		// Accents off: "é" is "e" and a mark, and the mark goes. Without
+		// intl, WordPress's own table where there is one; failing both,
+		// accents stay, and an accented name still matches itself.
+		if ( class_exists( \Normalizer::class ) ) {
+			$name = (string) preg_replace( '/\p{Mn}+/u', '', (string) \Normalizer::normalize( $name, \Normalizer::FORM_D ) );
+		} elseif ( function_exists( 'remove_accents' ) ) {
+			$name = remove_accents( $name );
+		}
+
+		$name = mb_strtolower( $name, 'UTF-8' );
+		$name = str_replace( [ '’', '‘', '`' ], "'", $name );
+		$name = str_replace( [ '.', '-', '&' ], [ '', ' ', ' and ' ], $name );
+		$name = trim( (string) preg_replace( '/\s+/u', ' ', $name ) );
+		$name = (string) preg_replace( '/^the /', '', $name );
+
+		return (string) preg_replace( '/\bst /', 'saint ', $name );
 	}
 
 	/**
