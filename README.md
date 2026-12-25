@@ -18,7 +18,8 @@ It does not work out which country a visitor is in (that is
 ## Features
 
 - Fill a country dropdown, in order of name, and turn a stored code back into
-  the name
+  the name -- or in the reader's own language and its order (`all_in( 'de_DE' )`,
+  with PHP's intl extension)
 - Read "UK", "USA", "Holland", "Viet Nam", "Deutschland", "Phillipines" or a code
   out of a CSV column as the country it means, with or without accents, stops
   or "the" (the list is `data/country-aliases.php`)

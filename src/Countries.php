@@ -15,6 +15,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Geo;
 
 use SugarCommerce\Geo\Traits\Countries\Continents;
+use SugarCommerce\Geo\Traits\Countries\Languages;
 use SugarCommerce\Geo\Traits\Countries\Lists;
 use SugarCommerce\Geo\Traits\Countries\Sentences;
 use SugarCommerce\Geo\Utils\Data;
@@ -34,7 +35,8 @@ use SugarCommerce\Geo\Utils\Data;
  *
  * The names are data/countries.php, and what people write instead
  * ("UK", "Holland", "Viet Nam") data/country-aliases.php. The continents are answered in
- * Traits\Countries\Continents, the EU in Traits\Countries\Lists, and
+ * Traits\Countries\Continents, the names in other languages in
+ * Traits\Countries\Languages, the EU in Traits\Countries\Lists, and
  * "the United Kingdom" in Traits\Countries\Sentences.
  *
  * @since 1.0.0
@@ -42,6 +44,7 @@ use SugarCommerce\Geo\Utils\Data;
 class Countries {
 
 	use Continents;
+	use Languages;
 	use Lists;
 	use Sentences;
 

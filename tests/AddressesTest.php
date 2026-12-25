@@ -95,8 +95,14 @@ final class AddressesTest extends TestCase {
 		$this->assertSame( [ 'Austin 78701' ], Addresses::format( [ 'state' => '' ] + $address ) );
 		$this->assertSame( [ 'Austin, TX' ], Addresses::format( [ 'postcode' => '' ] + $address ) );
 		$this->assertSame( [ 'TX 78701' ], Addresses::format( [ 'city' => '' ] + $address ) );
-		$this->assertSame( [ 'Austin' ], Addresses::format( [ 'state' => '', 'postcode' => '' ] + $address ) );
-		$this->assertSame( [ 'São Paulo' ], Addresses::format( [ 'city' => 'São Paulo', 'country' => 'BR' ] ) );
+		$this->assertSame( [ 'Austin' ], Addresses::format( [
+			'state' => '',
+			'postcode' => '',
+		] + $address ) );
+		$this->assertSame( [ 'São Paulo' ], Addresses::format( [
+			'city' => 'São Paulo',
+			'country' => 'BR',
+		] ) );
 	}
 
 	/**
@@ -113,7 +119,11 @@ final class AddressesTest extends TestCase {
 		$this->assertSame( [ 'Guernsey' ], Addresses::format( [ 'country' => 'gg' ], true ) );
 		$this->assertSame(
 			[ 'St Peter Port', 'GUERNSEY', 'GY1 1AA' ],
-			Addresses::format( [ 'city' => 'St Peter Port', 'postcode' => 'GY1 1AA', 'country' => 'GG' ] )
+			Addresses::format( [
+				'city' => 'St Peter Port',
+				'postcode' => 'GY1 1AA',
+				'country' => 'GG',
+			] )
 		);
 	}
 
@@ -121,7 +131,12 @@ final class AddressesTest extends TestCase {
 	 * The country's name is the last line when it is asked for.
 	 */
 	public function test_the_country_can_be_the_last_line(): void {
-		$address = [ 'line1' => 'Hauptstraße 1', 'city' => 'Berlin', 'postcode' => '10115', 'country' => 'de' ];
+		$address = [
+			'line1' => 'Hauptstraße 1',
+			'city' => 'Berlin',
+			'postcode' => '10115',
+			'country' => 'de',
+		];
 
 		$this->assertSame( [ 'Hauptstraße 1', '10115 Berlin' ], Addresses::format( $address ) );
 		$this->assertSame( [ 'Hauptstraße 1', '10115 Berlin', 'Germany' ], Addresses::format( $address, true ) );
@@ -133,7 +148,13 @@ final class AddressesTest extends TestCase {
 	 * France and Australia put the organisation above the person.
 	 */
 	public function test_a_name_and_a_company_are_placed(): void {
-		$who = [ 'name' => 'Ada Lovelace', 'company' => 'Engines Ltd', 'line1' => '1 High Street', 'city' => 'Paris', 'postcode' => '75001' ];
+		$who = [
+			'name' => 'Ada Lovelace',
+			'company' => 'Engines Ltd',
+			'line1' => '1 High Street',
+			'city' => 'Paris',
+			'postcode' => '75001',
+		];
 
 		$this->assertSame( [ 'Engines Ltd', 'Ada Lovelace', '1 High Street', '75001 Paris' ], Addresses::format( $who + [ 'country' => 'FR' ] ) );
 		$this->assertSame( [ 'Ada Lovelace', 'Engines Ltd', '1 High Street', 'Paris', '75001' ], Addresses::format( $who + [ 'country' => 'GB' ] ) );
@@ -145,16 +166,31 @@ final class AddressesTest extends TestCase {
 	public function test_japan_follows_the_script_it_is_written_in(): void {
 		$this->assertSame(
 			[ '〒150-0001', '東京都渋谷区', '神宮前1-2-3' ],
-			Addresses::format( [ 'line1' => '神宮前1-2-3', 'city' => '渋谷区', 'state' => '東京都', 'postcode' => '150-0001', 'country' => 'JP' ] )
+			Addresses::format( [
+				'line1' => '神宮前1-2-3',
+				'city' => '渋谷区',
+				'state' => '東京都',
+				'postcode' => '150-0001',
+				'country' => 'JP',
+			] )
 		);
 		$this->assertSame(
 			[ '1-2-3 Jingumae', 'Shibuya-ku, Tokyo', '150-0001' ],
-			Addresses::format( [ 'line1' => '1-2-3 Jingumae', 'city' => 'Shibuya-ku', 'state' => 'Tokyo', 'postcode' => '150-0001', 'country' => 'JP' ] )
+			Addresses::format( [
+				'line1' => '1-2-3 Jingumae',
+				'city' => 'Shibuya-ku',
+				'state' => 'Tokyo',
+				'postcode' => '150-0001',
+				'country' => 'JP',
+			] )
 		);
 
 		// Accents are still Latin letters.
 		$this->assertSame( '%N%n%O%n%A%n%C, %S%n%Z', Addresses::get_format( 'JP', true ) );
-		$this->assertSame( [ 'Zürich' ], Addresses::format( [ 'city' => 'Zürich', 'country' => 'CH' ] ) );
+		$this->assertSame( [ 'Zürich' ], Addresses::format( [
+			'city' => 'Zürich',
+			'country' => 'CH',
+		] ) );
 	}
 
 	/**
@@ -176,10 +212,26 @@ final class AddressesTest extends TestCase {
 	 * A country calls its parts what it calls them.
 	 */
 	public function test_the_parts_are_called_what_the_country_calls_them(): void {
-		$this->assertSame( [ 'city' => 'City', 'state' => 'State', 'postcode' => 'ZIP code' ], Addresses::get_labels( 'US' ) );
-		$this->assertSame( [ 'city' => 'Town or city', 'state' => 'County', 'postcode' => 'Postcode' ], Addresses::get_labels( 'GB' ) );
-		$this->assertSame( [ 'city' => 'City', 'state' => 'Province', 'postcode' => 'Postal code' ], Addresses::get_labels( 'CA' ) );
-		$this->assertSame( [ 'city' => 'Suburb', 'state' => 'State', 'postcode' => 'Postcode' ], Addresses::get_labels( 'au' ) );
+		$this->assertSame( [
+			'city' => 'City',
+			'state' => 'State',
+			'postcode' => 'ZIP code',
+		], Addresses::get_labels( 'US' ) );
+		$this->assertSame( [
+			'city' => 'Town or city',
+			'state' => 'County',
+			'postcode' => 'Postcode',
+		], Addresses::get_labels( 'GB' ) );
+		$this->assertSame( [
+			'city' => 'City',
+			'state' => 'Province',
+			'postcode' => 'Postal code',
+		], Addresses::get_labels( 'CA' ) );
+		$this->assertSame( [
+			'city' => 'Suburb',
+			'state' => 'State',
+			'postcode' => 'Postcode',
+		], Addresses::get_labels( 'au' ) );
 		$this->assertSame( 'Prefecture', Addresses::get_labels( 'JP' )['state'] );
 		$this->assertSame( 'County', Addresses::get_labels( 'IE' )['state'] );
 		$this->assertSame( 'Eircode', Addresses::get_labels( 'IE' )['postcode'] );
@@ -187,14 +239,22 @@ final class AddressesTest extends TestCase {
 		$this->assertSame( 'prefecture', Addresses::get_types( 'JP' )['state'] );
 
 		// A country nobody knows could call it anything.
-		$this->assertSame( [ 'city' => 'City', 'state' => 'Region', 'postcode' => 'Postal code' ], Addresses::get_labels( 'XX' ) );
+		$this->assertSame( [
+			'city' => 'City',
+			'state' => 'Region',
+			'postcode' => 'Postal code',
+		], Addresses::get_labels( 'XX' ) );
 	}
 
 	/**
 	 * A form whose country is not chosen yet has the general words.
 	 */
 	public function test_no_country_has_the_general_words(): void {
-		$general = [ 'city' => 'Town or city', 'state' => 'State, county or region', 'postcode' => 'Postcode or ZIP' ];
+		$general = [
+			'city' => 'Town or city',
+			'state' => 'State, county or region',
+			'postcode' => 'Postcode or ZIP',
+		];
 
 		$this->assertSame( $general, Addresses::get_labels( '' ) );
 		$this->assertSame( $general, Addresses::get_labels( '  ' ) );
@@ -236,7 +296,12 @@ final class AddressesTest extends TestCase {
 				'has_state'        => true,
 				'has_postcode'     => true,
 				'has_states'       => true,
-				'required'         => [ 'street' => true, 'city' => true, 'state' => true, 'postcode' => true ],
+				'required'         => [
+					'street' => true,
+					'city' => true,
+					'state' => true,
+					'postcode' => true,
+				],
 				'postcode_pattern' => '(\\d{5})(?:[ \\-](\\d{4}))?',
 				'postcode_example' => '95014',
 			],
@@ -263,7 +328,12 @@ final class AddressesTest extends TestCase {
 				'has_state'        => true,
 				'has_postcode'     => true,
 				'has_states'       => false,
-				'required'         => [ 'street' => true, 'city' => true, 'state' => false, 'postcode' => false ],
+				'required'         => [
+					'street' => true,
+					'city' => true,
+					'state' => false,
+					'postcode' => false,
+				],
 				'postcode_pattern' => '',
 				'postcode_example' => '',
 			],
@@ -282,15 +352,43 @@ final class AddressesTest extends TestCase {
 	 * A form can ask which boxes a country needs.
 	 */
 	public function test_a_country_says_which_parts_it_has(): void {
-		$this->assertSame( [ 'city' => true, 'state' => true, 'postcode' => true ], Addresses::get_parts( 'US' ) );
-		$this->assertSame( [ 'city' => true, 'state' => false, 'postcode' => true ], Addresses::get_parts( 'DE' ) );
-		$this->assertSame( [ 'city' => true, 'state' => true, 'postcode' => false ], Addresses::get_parts( 'HK' ) );
-		$this->assertSame( [ 'city' => false, 'state' => false, 'postcode' => true ], Addresses::get_parts( 'SG' ) );
-		$this->assertSame( [ 'city' => true, 'state' => true, 'postcode' => true ], Addresses::get_parts( 'JP' ) );
+		$this->assertSame( [
+			'city' => true,
+			'state' => true,
+			'postcode' => true,
+		], Addresses::get_parts( 'US' ) );
+		$this->assertSame( [
+			'city' => true,
+			'state' => false,
+			'postcode' => true,
+		], Addresses::get_parts( 'DE' ) );
+		$this->assertSame( [
+			'city' => true,
+			'state' => true,
+			'postcode' => false,
+		], Addresses::get_parts( 'HK' ) );
+		$this->assertSame( [
+			'city' => false,
+			'state' => false,
+			'postcode' => true,
+		], Addresses::get_parts( 'SG' ) );
+		$this->assertSame( [
+			'city' => true,
+			'state' => true,
+			'postcode' => true,
+		], Addresses::get_parts( 'JP' ) );
 
 		// Not known is not the same as known to have none.
-		$this->assertSame( [ 'city' => true, 'state' => true, 'postcode' => true ], Addresses::get_parts( 'XX' ) );
-		$this->assertSame( [ 'city' => true, 'state' => true, 'postcode' => true ], Addresses::get_parts( '' ) );
+		$this->assertSame( [
+			'city' => true,
+			'state' => true,
+			'postcode' => true,
+		], Addresses::get_parts( 'XX' ) );
+		$this->assertSame( [
+			'city' => true,
+			'state' => true,
+			'postcode' => true,
+		], Addresses::get_parts( '' ) );
 	}
 
 	/**
@@ -319,7 +417,12 @@ final class AddressesTest extends TestCase {
 	 * A form knows which parts its country needs filled in.
 	 */
 	public function test_a_country_says_which_parts_must_be_filled_in(): void {
-		$all = [ 'street' => true, 'city' => true, 'state' => true, 'postcode' => true ];
+		$all = [
+			'street' => true,
+			'city' => true,
+			'state' => true,
+			'postcode' => true,
+		];
 
 		$this->assertSame( $all, Addresses::get_required( 'US' ) );
 		$this->assertSame( $all, Addresses::get_required( 'ca' ) );
@@ -329,13 +432,28 @@ final class AddressesTest extends TestCase {
 		$this->assertSame( array_merge( $all, [ 'state' => false ] ), Addresses::get_required( 'DE' ) );
 
 		// Hong Kong needs its area and has no postcode; Singapore no town.
-		$this->assertSame( array_merge( $all, [ 'city' => false, 'postcode' => false ] ), Addresses::get_required( 'HK' ) );
-		$this->assertSame( array_merge( $all, [ 'city' => false, 'state' => false ] ), Addresses::get_required( 'SG' ) );
+		$this->assertSame( array_merge( $all, [
+			'city' => false,
+			'postcode' => false,
+		] ), Addresses::get_required( 'HK' ) );
+		$this->assertSame( array_merge( $all, [
+			'city' => false,
+			'state' => false,
+		] ), Addresses::get_required( 'SG' ) );
 
 		// Ireland says nothing, so the default: a street and a town.
-		$this->assertSame( array_merge( $all, [ 'state' => false, 'postcode' => false ] ), Addresses::get_required( 'IE' ) );
-		$this->assertSame( array_merge( $all, [ 'state' => false, 'postcode' => false ] ), Addresses::get_required( 'XX' ) );
-		$this->assertSame( array_merge( $all, [ 'state' => false, 'postcode' => false ] ), Addresses::get_required( '' ) );
+		$this->assertSame( array_merge( $all, [
+			'state' => false,
+			'postcode' => false,
+		] ), Addresses::get_required( 'IE' ) );
+		$this->assertSame( array_merge( $all, [
+			'state' => false,
+			'postcode' => false,
+		] ), Addresses::get_required( 'XX' ) );
+		$this->assertSame( array_merge( $all, [
+			'state' => false,
+			'postcode' => false,
+		] ), Addresses::get_required( '' ) );
 	}
 
 	/**
@@ -521,6 +639,11 @@ final class AddressesTest extends TestCase {
 	 * Something that is not text is not an address part.
 	 */
 	public function test_parts_that_are_not_text_are_ignored(): void {
-		$this->assertSame( [ 'Leeds' ], Addresses::format( [ 'line1' => [ 'x' ], 'city' => 'Leeds', 'state' => null, 'country' => 'GB' ] ) );
+		$this->assertSame( [ 'Leeds' ], Addresses::format( [
+			'line1' => [ 'x' ],
+			'city' => 'Leeds',
+			'state' => null,
+			'country' => 'GB',
+		] ) );
 	}
 }

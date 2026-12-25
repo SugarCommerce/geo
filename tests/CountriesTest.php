@@ -520,7 +520,13 @@ final class CountriesTest extends TestCase {
 	 * merely somewhere inside a name.
 	 */
 	public function test_what_a_search_term_names(): void {
-		$names = [ 'DE' => 'Germany', 'GB' => 'United Kingdom', 'US' => 'United States', 'FI' => 'Finland', 'GE' => 'Georgia' ];
+		$names = [
+			'DE' => 'Germany',
+			'GB' => 'United Kingdom',
+			'US' => 'United States',
+			'FI' => 'Finland',
+			'GE' => 'Georgia',
+		];
 
 		$this->assertSame( [ 'DE' ], Countries::search_codes( 'germany', $names ) );
 		$this->assertSame( [ 'DE' ], Countries::search_codes( '  Germ ', $names ) );
